@@ -179,7 +179,7 @@ footer{margin-top:34px;text-align:center}
     <div class="svc pbx">
       <div class="svh"><img src="paybox.png" alt="פייבוקס"><div><h3>פייבוקס</h3><p>מעבירים מאפליקציית פייבוקס למספר הזה</p></div></div>
       <div class="row"><div><label>מספר טלפון</label><span class="v ltr">053-301-2034</span></div><button class="cp" data-c="0533012034" data-n="מספר הטלפון"></button></div>
-      <a class="go" id="go-pbx" href="https://www.payboxapp.com/" target="_blank" rel="noopener" data-c="0533012034" data-app="פייבוקס">
+      <a class="go" id="go-pbx" href="https://www.payboxapp.com/" target="_blank" rel="noopener" data-c="0533012034" data-app="פייבוקס" data-and="intent://#Intent;package=com.payboxapp;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.payboxapp;end" data-ios="https://apps.apple.com/il/app/id895491053">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>פתיחת פייבוקס</a>
     </div>
   </section>
@@ -237,7 +237,12 @@ document.addEventListener('click',async e=>{
     else{const v=row.querySelector('.v');const sel=getSelection();sel.removeAllRanges();const rg=document.createRange();rg.selectNodeContents(v);sel.addRange(rg);say('הפרט סומן, אפשר להעתיק ידנית')}
     return}
   const g=e.target.closest('.go');
-  if(g){const ok=await copy(g.dataset.c);say(ok?'המספר הועתק, פותחים את '+g.dataset.app:'פותחים את '+g.dataset.app,ok?'053-301-2034':'')}
+  if(g){
+    const ua=navigator.userAgent,and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    let to=null;if(and&&g.dataset.and)to=g.dataset.and;else if(ios&&g.dataset.ios)to=g.dataset.ios;
+    if(to)e.preventDefault();
+    const ok=await copy(g.dataset.c);say(ok?'המספר הועתק, פותחים את '+g.dataset.app:'פותחים את '+g.dataset.app,ok?'053-301-2034':'');
+    if(to)location.href=to}
 });
 
 /* ---- tabs ---- */
